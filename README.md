@@ -13,6 +13,20 @@ An open-source Python system for creating AI-powered video avatars that clone yo
 
 ### Web Interface (NEW!)
 - **📤 Upload Tab**: Upload photos, videos, and voice recordings
+- **📸 Headshot Studio**: Professional webcam-based headshot capture
+  - Live camera preview with positioning guides
+  - Face detection with Rule of thirds overlay
+  - Auto-enhance (brightness, contrast, sharpness)
+  - Auto-crop to face
+  - Gallery view with download/delete
+- **🎙️ Voice Clone**: Train custom voices that sound exactly like you
+  - Browser-based audio recording
+  - Upload audio samples (WAV/MP3)
+  - Train voice models (minimum 10s, recommended 30-60s)
+  - Voice library management with quality scores
+  - **10 Emotion presets**: Neutral, Happy, Excited, Sad, Serious, Empathetic, Angry, Calm, Confident, Whisper
+  - Real-time emotion testing with live preview
+  - Seamless integration with avatar generation
 - **🎥 Record Tab**: Browser-based video and audio recording
   - Camera preview before recording
   - Virtual backgrounds (Original, Blur, Office)
@@ -36,14 +50,16 @@ An open-source Python system for creating AI-powered video avatars that clone yo
 - **🚀 Generate Avatar Video**: Advanced custom script editor (HeyGen-inspired)
   - Type or paste any custom script
   - Real-time statistics (character count, word count, duration)
+  - **Custom voice selection**: Use your trained voices
+  - **🎭 Emotion/Tone control**: Apply emotions to any voice
   - Multi-language support (8 languages)
-  - Voice engine selection (Google TTS, Coqui, ElevenLabs)
+  - Voice engine selection (Google TTS, Coqui, ElevenLabs, Custom)
   - Speech speed control (0.75x - 1.5x)
   - Lip-sync model choice (Wav2Lip or SadTalker)
   - Optional background music with volume control
   - Live generation preview
   - Visual progress tracking (4 stages)
-  - **Accurate lip-sync** - Avatar speaks your script naturally
+  - **Accurate lip-sync** - Avatar speaks your script naturally with YOUR voice
 
 ### Recording Tools
 - Voice recording with quality settings
