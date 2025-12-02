@@ -1,0 +1,99 @@
+🎬 VIDEO AVATAR SYSTEM - QUICK START GUIDE
+═══════════════════════════════════════════════════════════════
+
+✅ SERVER IS RUNNING!
+
+Access the web interface at:
+   👉 http://127.0.0.1:8080
+   👉 http://172.28.67.141:8080
+
+═══════════════════════════════════════════════════════════════
+
+🆕 NEW FEATURES ADDED!
+
+1. 📹 CAMERA PREVIEW
+   ├─ Preview your camera BEFORE recording
+   ├─ Check lighting and positioning
+   ├─ Click "Start Camera Preview" button
+   └─ Adjust setup, then click "Start Recording"
+
+2. 🖼️ VIRTUAL BACKGROUNDS
+   ├─ Choose background effect before recording:
+   │  • Original - Natural background
+   │  • Blur - Blurred background (professional)
+   │  • Office - Professional gradient overlay
+   ├─ Select by clicking the background option
+   └─ Effect applies during recording
+
+3. ▶️ VIDEO PLAYBACK
+   ├─ All recordings appear in "Your Recordings" section
+   ├─ Click "Play" button to review
+   ├─ Full playback controls in modal player
+   └─ Close with X button or click outside
+
+═══════════════════════════════════════════════════════════════
+
+📝 QUICK WORKFLOW
+
+Step 1: Go to RECORD tab
+Step 2: Choose your background (Original/Blur/Office)
+Step 3: Click "Start Camera Preview"
+Step 4: Adjust position and lighting
+Step 5: Click "Start Recording" when ready
+Step 6: Record your video (follow the practice script)
+Step 7: Click "Stop Recording"
+Step 8: Review in "Your Recordings" section
+Step 9: Click "Play" to watch your recording
+
+═══════════════════════════════════════════════════════════════
+
+💡 PRO TIPS
+
+✓ Always preview camera first
+✓ Use "Blur" for home settings
+✓ Use "Office" for consistent professional look
+✓ Test record 10 seconds and playback to check quality
+✓ Keep recordings under 5 minutes
+✓ Ensure good lighting (face a window or lamp)
+✓ Camera at eye level, 2-3 feet away
+
+═══════════════════════════════════════════════════════════════
+
+📚 DOCUMENTATION
+
+Full details in:
+   • NEW_FEATURES.md - Complete feature documentation
+   • RECORDING_GUIDE.md - Recording best practices
+   • PROFESSIONAL_SCRIPT.md - Practice script with mannerisms
+
+═══════════════════════════════════════════════════════════════
+
+🎯 NEXT STEPS
+
+1. Open browser to http://127.0.0.1:8080
+2. Go to "Record" tab
+3. Test camera preview
+4. Try each background option
+5. Record a test video (30 seconds)
+6. Use playback to review
+7. When satisfied, record full interview using script
+
+═══════════════════════════════════════════════════════════════
+
+🔧 TROUBLESHOOTING
+
+Camera not working?
+   → Grant browser camera permissions
+   → Check if another app is using camera
+
+Background effect not visible?
+   → Effects are subtle
+   → "Blur" works best with busy backgrounds
+
+Playback issues?
+   → Use modern browser (Chrome/Edge/Firefox)
+   → Check if recording completed fully
+
+═══════════════════════════════════════════════════════════════
+
+Happy Recording! 🎬

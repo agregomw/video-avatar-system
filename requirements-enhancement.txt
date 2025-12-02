@@ -1,0 +1,18 @@
+# Image Enhancement Dependencies
+
+# Core dependencies (required)
+Pillow>=10.0.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+
+# Background removal (optional but recommended)
+rembg>=2.0.50
+
+# GPU acceleration (optional)
+# Uncomment for faster processing:
+# torch>=2.0.0
+# torchvision>=0.15.0
+
+# Additional image processing (optional)
+# scikit-image>=0.21.0
+# imageio>=2.31.0

@@ -1,0 +1,99 @@
+# .gitignore for Video Avatar System
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+ENV/
+env/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+
+# Data files (large files, personal data)
+data/voice_samples/*.wav
+data/voice_samples/*.mp3
+data/reference_videos/*.mp4
+data/reference_videos/*.avi
+data/face_images/*.jpg
+data/face_images/*.png
+data/enhanced/
+data/headshots/
+data/voices/
+data/temp/
+data/temp_voice_uploads/
+!data/voice_samples/.gitkeep
+!data/reference_videos/.gitkeep
+!data/face_images/.gitkeep
+
+# Models (too large for git)
+models/Wav2Lip/
+models/SadTalker/
+models/*.pth
+models/*.pt
+models/*.ckpt
+models/my_voice_model/
+!models/.gitkeep
+
+# Output videos
+output/*.mp4
+output/*.avi
+!output/.gitkeep
+
+# Temporary files
+temp/
+*.tmp
+.cache/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# PyTorch
+*.pth.tar
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Audio/Video processing temp files
+*.wav.bak
+*.mp4.bak

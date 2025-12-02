@@ -1,0 +1,7 @@
+Hello, my name is Alex, and I'm excited to apply for this position.
+
+I have 5 years of experience in software development, specializing in Python and machine learning.
+
+I'm passionate about building innovative solutions and would love to contribute to your team.
+
+Thank you for considering my application!

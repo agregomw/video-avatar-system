@@ -1,0 +1,93 @@
+# Video Avatar System Configuration
+
+# Paths
+paths:
+  data_dir: "./data"
+  models_dir: "./models"
+  output_dir: "./output"
+  temp_dir: "./temp"
+  voice_samples_dir: "./data/voice_samples"
+  face_images_dir: "./data/face_images"
+  reference_videos_dir: "./data/reference_videos"
+
+# Voice Cloning Settings
+voice:
+  model_name: "tts_models/multilingual/multi-dataset/your_tts"  # Coqui TTS model
+  language: "en"
+  sample_rate: 22050
+  vocoder: "vocoder_models/universal/libri-tts/fullband-melgan"
+  speaker_wav: null  # Path to reference audio for cloning
+  
+  # Training settings
+  training:
+    epochs: 1000
+    batch_size: 32
+    learning_rate: 0.0001
+    save_step: 1000
+
+# Face Animation Settings
+face_animation:
+  method: "sadtalker"  # Options: wav2lip, sadtalker
+  
+  # Wav2Lip settings
+  wav2lip:
+    checkpoint: "./models/wav2lip/wav2lip_gan.pth"
+    face_det_batch_size: 16
+    wav2lip_batch_size: 128
+    resize_factor: 1
+    fps: 25
+    
+  # SadTalker settings
+  sadtalker:
+    checkpoint_dir: "./models/sadtalker"
+    still_mode: true
+    preprocess: "crop"  # Options: crop, resize, full
+    enhancer: "gfpgan"  # Options: gfpgan, RestoreFormer, none
+    expression_scale: 1.0
+    pose_style: 0  # 0-45 different pose styles
+
+# Video Processing
+video:
+  fps: 25
+  resolution:
+    width: 1280
+    height: 720
+  codec: "libx264"
+  quality: 23  # CRF value (18-28, lower is better)
+  audio_codec: "aac"
+  audio_bitrate: "192k"
+  
+  # Post-processing
+  enhance_face: true
+  smooth_transitions: true
+  color_correction: true
+  background_blur: false
+  background_blur_strength: 15
+
+# GPU/Performance Settings
+performance:
+  use_gpu: true
+  cuda_device: 0
+  batch_size: 8
+  num_workers: 4
+  fp16: false  # Use half precision (faster, less memory)
+
+# Commercial API Settings (optional)
+commercial_apis:
+  elevenlabs:
+    enabled: false
+    api_key: ""
+    model_id: "eleven_monolingual_v1"
+    voice_id: ""
+    
+  did:
+    enabled: false
+    api_key: ""
+    api_url: "https://api.d-id.com"
+    presenter_id: ""
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  log_file: "./logs/video_avatar.log"
+  console_output: true

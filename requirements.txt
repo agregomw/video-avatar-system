@@ -1,0 +1,48 @@
+# Core Dependencies
+numpy>=1.24.0
+opencv-python>=4.8.0
+pillow>=10.0.0
+scipy>=1.11.0
+
+# Audio Processing
+librosa>=0.10.0
+soundfile>=0.12.0
+pydub>=0.25.1
+pyaudio>=0.2.13
+
+# Voice Cloning (Coqui TTS)
+TTS>=0.22.0
+torch>=2.0.0
+torchaudio>=2.0.0
+
+# Video Processing
+ffmpeg-python>=0.2.0
+imageio>=2.31.0
+imageio-ffmpeg>=0.4.9
+
+# Face Detection & Processing
+mediapipe>=0.10.0
+dlib>=19.24.0  # Optional, for advanced face detection
+
+# Machine Learning
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+
+# Utilities
+python-dotenv>=1.0.0
+pyyaml>=6.0
+tqdm>=4.66.0
+requests>=2.31.0
+
+# Optional: Commercial API integrations (uncomment when needed)
+# elevenlabs>=0.2.0  # For ElevenLabs voice API
+# requests>=2.31.0   # For D-ID video API
+
+# Face Animation Libraries (install separately)
+# Note: Wav2Lip and SadTalker require manual installation
+# See installation instructions in README.md
+
+# Development Tools
+pytest>=7.4.0
+black>=23.7.0
+flake8>=6.1.0
