@@ -524,3 +524,236 @@ class ImageEnhancer:
         
         print(f"\n✅ Batch processing complete: {len(results)} images")
         return results
+    
+    def replace_background_natural(
+        self,
+        image_path: str,
+        background_path: str,
+        output_path: str = None,
+        feather_amount: int = 5,
+        edge_refinement: bool = True
+    ) -> str:
+        """
+        Replace background with natural edge blending
+        
+        Args:
+            image_path: Path to input image
+            background_path: Path to new background image or color (e.g., '#FFFFFF' for white)
+            output_path: Path to save output
+            feather_amount: Amount of edge feathering (pixels)
+            edge_refinement: Apply edge refinement for natural look
+            
+        Returns:
+            Path to output image
+        """
+        if output_path is None:
+            stem = Path(image_path).stem
+            output_path = str(Path(image_path).parent / f"{stem}_natural_bg.png")
+        
+        try:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.info(f"Starting natural background replacement: {image_path}")
+            logger.info(f"Background: {background_path}, Feather: {feather_amount}")
+            
+            # Remove background to get mask
+            temp_no_bg = self.remove_background(image_path)
+            logger.info(f"Background removed, temp file: {temp_no_bg}")
+            
+            if not PIL_AVAILABLE:
+                return temp_no_bg
+            
+            # Load images
+            foreground = Image.open(temp_no_bg).convert('RGBA')
+            fg_array = np.array(foreground)
+            
+            # Extract alpha mask
+            alpha = fg_array[:, :, 3]
+            
+            # Feather edges for natural transition
+            if feather_amount > 0:
+                alpha_img = Image.fromarray(alpha, mode='L')
+                # Apply gaussian blur to soften edges
+                alpha_img = alpha_img.filter(ImageFilter.GaussianBlur(radius=feather_amount))
+                alpha = np.array(alpha_img)
+            
+            # Refine edges using morphological operations
+            if edge_refinement:
+                kernel = np.ones((3, 3), np.uint8)
+                alpha = cv2.morphologyEx(alpha, cv2.MORPH_CLOSE, kernel)
+                alpha = cv2.GaussianBlur(alpha, (5, 5), 0)
+            
+            # Normalize alpha to 0-1
+            alpha_normalized = alpha.astype(np.float32) / 255.0
+            
+            # Create or load background
+            if background_path.startswith('#'):
+                # Solid color background
+                from PIL import ImageColor
+                bg_color = ImageColor.getrgb(background_path)
+                logger.info(f"Creating solid color background: {background_path} -> RGB{bg_color}")
+                logger.info(f"Foreground size: {foreground.size}")
+                background = Image.new('RGB', foreground.size, bg_color)
+                logger.info(f"Background created successfully")
+            else:
+                # Image background
+                logger.info(f"Loading background image: {background_path}")
+                background = Image.open(background_path).convert('RGB')
+                background = background.resize(foreground.size, Image.Resampling.LANCZOS)
+                logger.info(f"Background image loaded and resized")
+            
+            bg_array = np.array(background)
+            fg_rgb = fg_array[:, :, :3]
+            
+            logger.info(f"Blending: foreground shape {fg_rgb.shape}, background shape {bg_array.shape}")
+            logger.info(f"Alpha mask: min={alpha_normalized.min():.2f}, max={alpha_normalized.max():.2f}, mean={alpha_normalized.mean():.2f}")
+            
+            # Blend foreground and background using alpha
+            alpha_3channel = np.stack([alpha_normalized] * 3, axis=2)
+            blended = (fg_rgb * alpha_3channel + bg_array * (1 - alpha_3channel)).astype(np.uint8)
+            
+            logger.info(f"Blending complete, saving to: {output_path}")
+            
+            # Create final image
+            result = Image.fromarray(blended, mode='RGB')
+            result.save(output_path, quality=95)
+            logger.info(f"File saved successfully: {output_path}")
+            
+            # Clean up
+            if temp_no_bg != image_path:
+                Path(temp_no_bg).unlink(missing_ok=True)
+                logger.info(f"Cleaned up temp file: {temp_no_bg}")
+            
+            logger.info(f"✅ Natural background replacement complete: {output_path}")
+            return output_path
+            
+        except Exception as e:
+            logger.error(f"Error replacing background: {e}", exc_info=True)
+            raise
+    
+    def adjust_lighting_match(
+        self,
+        foreground_path: str,
+        background_path: str,
+        output_path: str = None
+    ) -> str:
+        """
+        Adjust foreground lighting to match background for realistic composition
+        
+        Args:
+            foreground_path: Path to foreground image
+            background_path: Path to background image
+            output_path: Path to save output
+            
+        Returns:
+            Path to adjusted image
+        """
+        if output_path is None:
+            stem = Path(foreground_path).stem
+            output_path = str(Path(foreground_path).parent / f"{stem}_matched.png")
+        
+        try:
+            if not PIL_AVAILABLE:
+                return foreground_path
+            
+            # Load images
+            fg = Image.open(foreground_path).convert('RGB')
+            bg = Image.open(background_path).convert('RGB')
+            
+            # Convert to numpy arrays
+            fg_array = np.array(fg, dtype=np.float32)
+            bg_array = np.array(bg, dtype=np.float32)
+            
+            # Calculate average color/brightness of background
+            bg_mean = bg_array.mean(axis=(0, 1))
+            fg_mean = fg_array.mean(axis=(0, 1))
+            
+            # Calculate adjustment factors
+            factors = bg_mean / (fg_mean + 1e-6)
+            factors = np.clip(factors, 0.5, 2.0)  # Limit adjustment range
+            
+            # Apply adjustment
+            adjusted = fg_array * factors
+            adjusted = np.clip(adjusted, 0, 255).astype(np.uint8)
+            
+            result = Image.fromarray(adjusted)
+            result.save(output_path, quality=95)
+            
+            print(f"✅ Lighting matched: {output_path}")
+            return output_path
+            
+        except Exception as e:
+            print(f"Error matching lighting: {e}")
+            return foreground_path
+    
+    def change_clothing_color(
+        self,
+        image_path: str,
+        output_path: str = None,
+        target_color: str = '#000080',  # Navy blue default
+        color_shift: float = 0.3
+    ) -> str:
+        """
+        Change clothing color (simple color shift method)
+        Note: For full virtual try-on, need specialized models like HR-VITON
+        
+        Args:
+            image_path: Path to input image
+            output_path: Path to save output
+            target_color: Target color in hex format
+            color_shift: Intensity of color shift (0-1)
+            
+        Returns:
+            Path to output image
+        """
+        if output_path is None:
+            stem = Path(image_path).stem
+            output_path = str(Path(image_path).parent / f"{stem}_recolored.png")
+        
+        try:
+            if not PIL_AVAILABLE:
+                return image_path
+            
+            print(f"Changing clothing color: {image_path}")
+            
+            from PIL import ImageColor
+            img = Image.open(image_path).convert('RGB')
+            img_array = np.array(img, dtype=np.float32)
+            
+            # Parse target color
+            target_rgb = np.array(ImageColor.getrgb(target_color), dtype=np.float32)
+            
+            # Convert to HSV for better color manipulation
+            img_hsv = cv2.cvtColor(img_array.astype(np.uint8), cv2.COLOR_RGB2HSV).astype(np.float32)
+            
+            # Target color in HSV
+            target_hsv = cv2.cvtColor(
+                np.uint8([[target_rgb]]), 
+                cv2.COLOR_RGB2HSV
+            )[0][0].astype(np.float32)
+            
+            # Shift hue towards target in mid-tones (likely clothing area)
+            # This is a simple approximation - real virtual try-on needs segmentation
+            value_mask = (img_hsv[:, :, 2] > 30) & (img_hsv[:, :, 2] < 220)  # Mid-range brightness
+            saturation_mask = img_hsv[:, :, 1] > 20  # Has some color
+            
+            mask = value_mask & saturation_mask
+            
+            # Apply color shift where mask is true
+            img_hsv[:, :, 0][mask] = (
+                img_hsv[:, :, 0][mask] * (1 - color_shift) + 
+                target_hsv[0] * color_shift
+            )
+            
+            # Convert back to RGB
+            result_array = cv2.cvtColor(img_hsv.astype(np.uint8), cv2.COLOR_HSV2RGB)
+            result = Image.fromarray(result_array)
+            result.save(output_path, quality=95)
+            
+            print(f"✅ Color changed: {output_path}")
+            print(f"Note: For full virtual try-on, consider using specialized models")
+            return output_path
+            
+        except Exception as e:
+            print(f"Error changing color: {e}")
+            return image_path

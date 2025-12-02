@@ -163,6 +163,21 @@ def upload_voice():
     })
 
 
+@app.route('/photo/<filename>')
+def view_photo(filename):
+    """View uploaded photo (for preview)"""
+    try:
+        file_path = FACE_IMAGES_DIR / filename
+        if file_path.exists():
+            # Determine mimetype from extension
+            mimetype = 'image/jpeg'
+            if filename.lower().endswith('.png'):
+                mimetype = 'image/png'
+            return send_file(str(file_path), mimetype=mimetype)
+        return jsonify({'error': 'File not found'}), 404
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/status')
 def get_status():
     """Get current system status"""
@@ -521,17 +536,29 @@ def enhance_image():
         if not ENHANCER_AVAILABLE:
             return jsonify({'error': 'Image enhancement not available', 'success': False}), 500
         
-        data = request.get_json()
+        # Handle both JSON and form data
+        if request.is_json:
+            data = request.get_json()
+        else:
+            # Form data with file upload
+            data = json.loads(request.form.get('data', '{}'))
+        
         filename = data.get('filename')
         operation = data.get('operation', 'enhance')
         
         if not filename:
             return jsonify({'error': 'No filename provided', 'success': False}), 400
         
-        # Find file in face_images
-        input_path = FACE_IMAGES_DIR / filename
-        if not input_path.exists():
-            return jsonify({'error': 'File not found', 'success': False}), 404
+        # Find file in multiple possible directories
+        input_path = None
+        for directory in [FACE_IMAGES_DIR, HEADSHOTS_DIR, ENHANCED_DIR]:
+            potential_path = directory / filename
+            if potential_path.exists():
+                input_path = potential_path
+                break
+        
+        if not input_path:
+            return jsonify({'error': f'File not found: {filename}', 'success': False}), 404
         
         output_filename = f"{Path(filename).stem}_enhanced{Path(filename).suffix}"
         output_path = ENHANCED_DIR / output_filename
@@ -568,6 +595,52 @@ def enhance_image():
                 data.get('style', 'professional'),
                 str(output_path)
             )
+        elif operation == 'replace_bg':
+            bg_type = data.get('bg_type', 'color')
+            feather = int(data.get('feather', 5))
+            
+            if bg_type == 'blur':
+                result = image_enhancer.change_background(
+                    str(input_path),
+                    '',
+                    str(output_path),
+                    blur_background=True
+                )
+            elif bg_type == 'color':
+                bg_color = data.get('bg_color', '#FFFFFF')
+                app.logger.info(f"Replacing background with color: {bg_color}, feather: {feather}")
+                app.logger.info(f"Input: {input_path}, Output: {output_path}")
+                result = image_enhancer.replace_background_natural(
+                    str(input_path),
+                    bg_color,
+                    str(output_path),
+                    feather_amount=feather
+                )
+                app.logger.info(f"Background replacement complete: {result}")
+            elif bg_type == 'image':
+                # Handle background image from form data
+                if 'background' in request.files:
+                    bg_file = request.files['background']
+                    bg_path = TEMP_DIR / f"bg_{bg_file.filename}"
+                    bg_file.save(str(bg_path))
+                    result = image_enhancer.replace_background_natural(
+                        str(input_path),
+                        str(bg_path),
+                        str(output_path),
+                        feather_amount=feather
+                    )
+                    bg_path.unlink(missing_ok=True)
+                else:
+                    return jsonify({'error': 'Background image required', 'success': False}), 400
+        elif operation == 'change_color':
+            target_color = data.get('target_color', '#000080')
+            color_shift = float(data.get('color_shift', 0.3))
+            result = image_enhancer.change_clothing_color(
+                str(input_path),
+                str(output_path),
+                target_color=target_color,
+                color_shift=color_shift
+            )
         else:
             return jsonify({'error': 'Unknown operation', 'success': False}), 400
         
@@ -601,6 +674,21 @@ def list_enhanced():
         enhanced_images.sort(key=lambda x: x['modified'], reverse=True)
         
         return jsonify({'images': enhanced_images, 'count': len(enhanced_images)})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/enhance/image/<filename>')
+def view_enhanced(filename):
+    """View enhanced image (for preview)"""
+    try:
+        file_path = ENHANCED_DIR / filename
+        if file_path.exists():
+            # Determine mimetype from extension
+            mimetype = 'image/jpeg'
+            if filename.lower().endswith('.png'):
+                mimetype = 'image/png'
+            return send_file(str(file_path), mimetype=mimetype)
+        return jsonify({'error': 'File not found'}), 404
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -709,6 +797,17 @@ def list_headshots():
         headshots.sort(key=lambda x: x['modified'], reverse=True)
         
         return jsonify({'headshots': headshots, 'count': len(headshots)})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/headshot/image/<filename>')
+def view_headshot(filename):
+    """View headshot image (for preview)"""
+    try:
+        file_path = HEADSHOTS_DIR / filename
+        if file_path.exists():
+            return send_file(str(file_path), mimetype='image/jpeg')
+        return jsonify({'error': 'File not found'}), 404
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

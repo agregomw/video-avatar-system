@@ -110,6 +110,7 @@ class VoiceCloner:
         """
         self.engine = engine or config.get('voice.engine', 'coqui')
         self.model = None
+        self.model_loaded = False
         self.sample_rate = config.get('voice.sample_rate', 22050)
         self.emotion_controller = EmotionController()
         
@@ -120,12 +121,25 @@ class VoiceCloner:
         self.voices_dir = self.data_dir / 'voices'
         self.voices_dir.mkdir(parents=True, exist_ok=True)
         
+        # Don't load model at startup - lazy load on first use
+        # if self.engine == 'coqui':
+        #     self._init_coqui()
+        # elif self.engine == 'elevenlabs':
+        #     self._init_elevenlabs()
+        
+        logger.info(f"VoiceCloner initialized with engine: {self.engine} (model will load on first use)")
+    
+    def _ensure_model_loaded(self):
+        """Lazy load the model on first use"""
+        if self.model_loaded:
+            return
+            
         if self.engine == 'coqui':
             self._init_coqui()
         elif self.engine == 'elevenlabs':
             self._init_elevenlabs()
-        
-        logger.info(f"VoiceCloner initialized with engine: {self.engine}")
+            
+        self.model_loaded = True
     
     def _init_coqui(self):
         """Initialize Coqui TTS"""
@@ -139,6 +153,9 @@ class VoiceCloner:
             device = "cuda" if torch.cuda.is_available() else "cpu"
             
             logger.info(f"Loading Coqui TTS model: {model_name} on {device}")
+            # Set TOS agreement environment variable to avoid interactive prompt
+            import os
+            os.environ['COQUI_TOS_AGREED'] = '1'
             self.model = TTS(model_name).to(device)
             logger.info("Coqui TTS model loaded successfully")
         except Exception as e:
@@ -303,6 +320,9 @@ class VoiceCloner:
     def _synthesize_coqui(self, text: str, output_path: str, 
                           speaker_audio: str = None, language: str = 'en') -> str:
         """Synthesize with Coqui TTS"""
+        # Lazy load model on first synthesis
+        self._ensure_model_loaded()
+        
         if not self.model:
             raise RuntimeError("Coqui TTS model not initialized")
         

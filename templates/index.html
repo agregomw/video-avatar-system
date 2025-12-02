@@ -1222,14 +1222,14 @@
         </div>
         
         <div class="tabs">
-            <button class="tab active" onclick="showTab('upload')">📤 Upload</button>
-            <button class="tab" onclick="showTab('headshot')">📸 Headshot Studio</button>
-            <button class="tab" onclick="showTab('voiceclone')">🎙️ Voice Clone</button>
-            <button class="tab" onclick="showTab('record')">🎥 Record</button>
-            <button class="tab" onclick="showTab('enhance')">✨ Enhance Images</button>
-            <button class="tab" onclick="showTab('recordings')">📁 Manage Recordings</button>
-            <button class="tab" onclick="showTab('script')">📝 Practice Script</button>
-            <button class="tab" onclick="showTab('generate')">🚀 Generate Video</button>
+            <button class="tab active" onclick="showTab('upload', event)">📤 Upload</button>
+            <button class="tab" onclick="showTab('headshot', event)">📸 Headshot Studio</button>
+            <button class="tab" onclick="showTab('voiceclone', event)">🎙️ Voice Clone</button>
+            <button class="tab" onclick="showTab('record', event)">🎥 Record</button>
+            <button class="tab" onclick="showTab('enhance', event)">✨ Enhance Images</button>
+            <button class="tab" onclick="showTab('recordings', event)">📁 Manage Recordings</button>
+            <button class="tab" onclick="showTab('script', event)">📝 Practice Script</button>
+            <button class="tab" onclick="showTab('generate', event)">🚀 Generate Video</button>
         </div>
         
         <!-- Upload Tab -->
@@ -1556,9 +1556,17 @@ Hello! This is a test of my custom voice with emotion control. Listen to how the
             <h3 style="margin-top: 30px;">Select Image to Enhance</h3>
             <div class="form-group">
                 <label for="imageToEnhance">Choose from uploaded photos:</label>
-                <select id="imageToEnhance" class="form-control">
+                <select id="imageToEnhance" class="form-control" onchange="previewSelectedImage()">
                     <option value="">-- Select an image --</option>
                 </select>
+            </div>
+            
+            <!-- Image Preview -->
+            <div id="imagePreviewContainer" style="display: none; margin: 20px 0; text-align: center;">
+                <h4>Preview</h4>
+                <div style="background: #f5f5f5; padding: 20px; border-radius: 10px; display: inline-block;">
+                    <img id="imagePreview" src="" alt="Image preview" style="max-width: 400px; max-height: 400px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                </div>
             </div>
             
             <h3 style="margin-top: 30px;">Enhancement Options</h3>
@@ -1569,6 +1577,8 @@ Hello! This is a test of my custom voice with emotion control. Listen to how the
                     <option value="enhance">Quality Enhancement</option>
                     <option value="upscale">Upscale Resolution</option>
                     <option value="remove_bg">Remove Background</option>
+                    <option value="replace_bg">Replace Background (Natural)</option>
+                    <option value="change_color">Change Clothing Color</option>
                     <option value="face_crop">Face Crop</option>
                     <option value="style">Style Transfer</option>
                 </select>
@@ -1626,11 +1636,70 @@ Hello! This is a test of my custom voice with emotion control. Listen to how the
                 </div>
             </div>
             
+            <!-- Background Replacement Options -->
+            <div id="backgroundOptions" class="enhancement-options" style="display: none;">
+                <h4>Background Settings</h4>
+                <div class="form-group">
+                    <label for="bgType">Background Type:</label>
+                    <select id="bgType" class="form-control" onchange="toggleBgOptions()">
+                        <option value="color">Solid Color</option>
+                        <option value="image">Upload Image</option>
+                        <option value="blur">Blur Original</option>
+                    </select>
+                </div>
+                <div id="bgColorOption" class="form-group">
+                    <label for="bgColor">Background Color:</label>
+                    <input type="color" id="bgColor" class="form-control" value="#FFFFFF" style="height: 50px;">
+                </div>
+                <div id="bgImageOption" class="form-group" style="display: none;">
+                    <label for="bgImageUpload">Upload Background Image:</label>
+                    <input type="file" id="bgImageUpload" accept="image/*" class="form-control">
+                </div>
+                <div class="slider-group">
+                    <label>Edge Feathering: <span id="featherValue">5</span>px</label>
+                    <input type="range" id="feather" min="0" max="20" step="1" value="5"
+                           oninput="document.getElementById('featherValue').textContent = this.value">
+                </div>
+            </div>
+            
+            <!-- Clothing Color Change Options -->
+            <div id="colorChangeOptions" class="enhancement-options" style="display: none;">
+                <h4>Clothing Color</h4>
+                <div class="form-group">
+                    <label for="clothingColor">Target Color:</label>
+                    <input type="color" id="clothingColor" class="form-control" value="#000080" style="height: 50px;">
+                </div>
+                <div class="slider-group">
+                    <label>Color Shift Intensity: <span id="colorShiftValue">0.3</span></label>
+                    <input type="range" id="colorShift" min="0" max="1" step="0.1" value="0.3"
+                           oninput="document.getElementById('colorShiftValue').textContent = this.value">
+                </div>
+                <p style="color: #666; font-size: 0.9em; margin-top: 10px;">
+                    💡 This is a simple color shift. For full virtual try-on with different outfits, specialized AI models are needed.
+                </p>
+            </div>
+            
             <button class="btn btn-primary" onclick="enhanceImage()" style="margin-top: 20px;">
                 ✨ Enhance Image
             </button>
             
             <div id="enhanceMessage"></div>
+            
+            <!-- Enhanced Result Preview -->
+            <div id="enhancedPreviewContainer" style="display: none; margin: 30px 0; text-align: center;">
+                <h3>✅ Enhanced Result</h3>
+                <div style="background: #f5f5f5; padding: 20px; border-radius: 10px; display: inline-block;">
+                    <img id="enhancedPreview" src="" alt="Enhanced preview" style="max-width: 500px; max-height: 500px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn" onclick="downloadEnhancedImage()">⬇️ Download</button>
+                    <button class="btn" onclick="continueEnhancing()">🔄 Enhance Further</button>
+                    <button class="btn" onclick="hideEnhancedPreview()">✖️ Close</button>
+                </div>
+                <p style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                    Filename: <strong id="enhancedFilename"></strong>
+                </p>
+            </div>
             
             <h3 style="margin-top: 40px;">📷 Enhanced Images</h3>
             <div id="enhancedImagesList"></div>
@@ -1904,6 +1973,7 @@ Thank you for considering my application!</textarea>
     </div>
 
     <script>
+        console.log('Video Avatar System - v2.0 - JavaScript Loaded');
         let videoRecorder, voiceRecorder;
         let videoChunks = [], voiceChunks = [];
         let videoStream = null;
@@ -2286,7 +2356,7 @@ Thank you for considering my application!</textarea>
             modal.style.display = 'none';
         }
         
-        function showTab(tabName) {
+        function showTab(tabName, event) {
             // Hide all tabs
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
@@ -2297,7 +2367,27 @@ Thank you for considering my application!</textarea>
             
             // Show selected tab
             document.getElementById(tabName).classList.add('active');
-            event.target.classList.add('active');
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // Find the tab button by tabName
+                document.querySelectorAll('.tab').forEach(tab => {
+                    if (tab.getAttribute('onclick') && tab.getAttribute('onclick').includes(tabName)) {
+                        tab.classList.add('active');
+                    }
+                });
+            }
+            
+            // Load data for specific tabs
+            if (tabName === 'enhance') {
+                loadAvailableImages();
+            } else if (tabName === 'voiceclone') {
+                loadVoiceLibrary();
+                loadVoiceOptions();
+                loadEmotions();
+            } else if (tabName === 'recordings') {
+                loadServerRecordings();
+            }
         }
         
         function uploadPhoto(input) {
@@ -2791,6 +2881,8 @@ Thank you for considering my application. I look forward to discussing how I can
             document.getElementById('qualityOptions').style.display = 'none';
             document.getElementById('upscaleOptions').style.display = 'none';
             document.getElementById('styleOptions').style.display = 'none';
+            document.getElementById('backgroundOptions').style.display = 'none';
+            document.getElementById('colorChangeOptions').style.display = 'none';
             
             // Show relevant options
             if (operation === 'enhance') {
@@ -2799,18 +2891,111 @@ Thank you for considering my application. I look forward to discussing how I can
                 document.getElementById('upscaleOptions').style.display = 'block';
             } else if (operation === 'style') {
                 document.getElementById('styleOptions').style.display = 'block';
+            } else if (operation === 'replace_bg') {
+                document.getElementById('backgroundOptions').style.display = 'block';
+            } else if (operation === 'change_color') {
+                document.getElementById('colorChangeOptions').style.display = 'block';
             }
         }
         
-        function loadAvailableImages() {
-            // Load uploaded face images for enhancement
-            fetch('/status')
-            .then(res => res.json())
-            .then(data => {
+        function toggleBgOptions() {
+            const bgType = document.getElementById('bgType').value;
+            document.getElementById('bgColorOption').style.display = bgType === 'color' ? 'block' : 'none';
+            document.getElementById('bgImageOption').style.display = bgType === 'image' ? 'block' : 'none';
+        }
+        
+        async function loadAvailableImages() {
+            // Load uploaded face images and headshots for enhancement
+            try {
                 const select = document.getElementById('imageToEnhance');
-                // This would need a new endpoint to list face images
-                // For now, user can type filename
-            });
+                select.innerHTML = '<option value="">-- Select an image --</option>';
+                
+                // Load uploaded photos
+                const uploadResponse = await fetch('/status');
+                const uploadData = await uploadResponse.json();
+                
+                if (uploadData.uploaded_photo && uploadData.uploaded_photo !== 'None') {
+                    const option = document.createElement('option');
+                    option.value = uploadData.uploaded_photo;
+                    option.textContent = `📤 Uploaded: ${uploadData.uploaded_photo}`;
+                    select.appendChild(option);
+                }
+                
+                // Load headshots
+                const headshotResponse = await fetch('/headshot/list');
+                const headshotData = await headshotResponse.json();
+                
+                if (headshotData.headshots && headshotData.headshots.length > 0) {
+                    const separator = document.createElement('option');
+                    separator.disabled = true;
+                    separator.textContent = '──── Headshots ────';
+                    select.appendChild(separator);
+                    
+                    headshotData.headshots.forEach(headshot => {
+                        const option = document.createElement('option');
+                        option.value = headshot.filename;
+                        option.textContent = `📸 ${headshot.filename} (${headshot.timestamp})`;
+                        select.appendChild(option);
+                    });
+                }
+                
+                // Load enhanced images
+                const enhancedResponse = await fetch('/enhance/list');
+                if (enhancedResponse.ok) {
+                    const enhancedData = await enhancedResponse.json();
+                    
+                    if (enhancedData.enhanced && enhancedData.enhanced.length > 0) {
+                        const separator = document.createElement('option');
+                        separator.disabled = true;
+                        separator.textContent = '──── Enhanced Images ────';
+                        select.appendChild(separator);
+                        
+                        enhancedData.enhanced.forEach(img => {
+                            const option = document.createElement('option');
+                            option.value = img;
+                            option.textContent = `✨ ${img}`;
+                            select.appendChild(option);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading images:', error);
+            }
+        }
+        
+        function previewSelectedImage() {
+            const imageSelect = document.getElementById('imageToEnhance');
+            const filename = imageSelect.value;
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const previewImg = document.getElementById('imagePreview');
+            
+            if (!filename) {
+                previewContainer.style.display = 'none';
+                return;
+            }
+            
+            // Determine the correct URL based on filename
+            let imageUrl;
+            if (filename.includes('headshot_')) {
+                // Headshot image
+                imageUrl = `/headshot/image/${filename}`;
+            } else if (filename.includes('enhanced_')) {
+                // Enhanced image
+                imageUrl = `/enhance/image/${filename}`;
+            } else {
+                // Uploaded photo
+                imageUrl = `/photo/${filename}`;
+            }
+            
+            previewImg.src = imageUrl;
+            previewContainer.style.display = 'block';
+            
+            // Handle image load errors
+            previewImg.onerror = function() {
+                console.error('Failed to load image:', imageUrl);
+                showMessage('enhanceMessage', '⚠️ Could not load image preview', 'error');
+                previewContainer.style.display = 'none';
+            };
         }
         
         async function enhanceImage() {
@@ -2838,6 +3023,41 @@ Thank you for considering my application. I look forward to discussing how I can
                 requestData.scale = parseInt(document.getElementById('scaleFactorSelect').value);
             } else if (operation === 'style') {
                 requestData.style = document.getElementById('styleSelect').value;
+            } else if (operation === 'replace_bg') {
+                const bgType = document.getElementById('bgType').value;
+                requestData.bg_type = bgType;
+                requestData.feather = parseInt(document.getElementById('feather').value);
+                
+                if (bgType === 'color') {
+                    requestData.bg_color = document.getElementById('bgColor').value;
+                } else if (bgType === 'image') {
+                    const bgFile = document.getElementById('bgImageUpload').files[0];
+                    if (!bgFile) {
+                        showMessage('enhanceMessage', 'Please upload a background image', 'error');
+                        return;
+                    }
+                    // Handle file upload separately
+                    const formData = new FormData();
+                    formData.append('background', bgFile);
+                    formData.append('data', JSON.stringify(requestData));
+                    
+                    showMessage('enhanceMessage', 'Replacing background... Please wait.', 'success');
+                    const bgResponse = await fetch('/enhance/image', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const bgData = await bgResponse.json();
+                    if (bgData.success) {
+                        showMessage('enhanceMessage', `✅ ${bgData.message}<br>Enhanced file: ${bgData.filename}`, 'success');
+                        loadAvailableImages();
+                    } else {
+                        showMessage('enhanceMessage', `❌ ${bgData.error}`, 'error');
+                    }
+                    return;
+                }
+            } else if (operation === 'change_color') {
+                requestData.target_color = document.getElementById('clothingColor').value;
+                requestData.color_shift = parseFloat(document.getElementById('colorShift').value);
             }
             
             showMessage('enhanceMessage', 'Enhancing image... Please wait.', 'success');
@@ -2853,8 +3073,11 @@ Thank you for considering my application. I look forward to discussing how I can
                 
                 if (data.success) {
                     showMessage('enhanceMessage', 
-                        `✅ ${data.message}<br>Enhanced file: ${data.filename}`, 
+                        `✅ ${data.message}`, 
                         'success');
+                    
+                    // Show enhanced preview
+                    showEnhancedPreview(data.filename);
                     loadEnhancedImages();
                 } else {
                     showMessage('enhanceMessage', 
@@ -2865,6 +3088,71 @@ Thank you for considering my application. I look forward to discussing how I can
                 showMessage('enhanceMessage', 
                     `❌ Error: ${error.message}`, 
                     'error');
+            }
+        }
+        
+        function showEnhancedPreview(filename) {
+            const previewContainer = document.getElementById('enhancedPreviewContainer');
+            const previewImg = document.getElementById('enhancedPreview');
+            const filenameDisplay = document.getElementById('enhancedFilename');
+            
+            // Store filename for later actions
+            previewContainer.dataset.currentFile = filename;
+            
+            // Show preview
+            previewImg.src = `/enhance/image/${filename}?t=${Date.now()}`;
+            filenameDisplay.textContent = filename;
+            previewContainer.style.display = 'block';
+            
+            // Scroll to preview
+            previewContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        function hideEnhancedPreview() {
+            document.getElementById('enhancedPreviewContainer').style.display = 'none';
+        }
+        
+        function continueEnhancing() {
+            // Load the enhanced image back into the selector for further enhancement
+            const previewContainer = document.getElementById('enhancedPreviewContainer');
+            const filename = previewContainer.dataset.currentFile;
+            
+            if (filename) {
+                // Add to selector and select it
+                const select = document.getElementById('imageToEnhance');
+                
+                // Check if already in list
+                let found = false;
+                for (let option of select.options) {
+                    if (option.value === filename) {
+                        select.value = filename;
+                        found = true;
+                        break;
+                    }
+                }
+                
+                // If not found, reload the list
+                if (!found) {
+                    loadAvailableImages().then(() => {
+                        select.value = filename;
+                        previewSelectedImage();
+                        hideEnhancedPreview();
+                        showMessage('enhanceMessage', '✨ Ready to enhance further - Previous result is now selected', 'success');
+                    });
+                } else {
+                    previewSelectedImage();
+                    hideEnhancedPreview();
+                    showMessage('enhanceMessage', '✨ Ready to enhance further - Previous result is now selected', 'success');
+                }
+            }
+        }
+        
+        function downloadEnhancedImage() {
+            const previewContainer = document.getElementById('enhancedPreviewContainer');
+            const filename = previewContainer.dataset.currentFile;
+            
+            if (filename) {
+                window.location.href = `/enhance/download/${filename}`;
             }
         }
         
@@ -3149,7 +3437,7 @@ Thank you for considering my application. I look forward to discussing how I can
         // VOICE CLONING FUNCTIONS
         // ===============================================================
         
-        let voiceRecorder = null;
+        // voiceRecorder already declared at top of script
         let voiceRecordingChunks = [];
         let voiceSamples = [];
         
